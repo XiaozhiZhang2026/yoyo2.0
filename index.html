@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+</head>
+<body>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>妞妞学画画 · 多层探险工坊</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --surface: rgba(255, 255, 255, 0.9);
+      --surface-soft: rgba(255, 255, 255, 0.72);
+      --ink: #292136;
+      --muted: #685c7a;
+      --line: rgba(41, 33, 54, 0.14);
+      --shadow: 0 16px 38px rgba(72, 38, 108, 0.15);
+      --r-lg: 26px;
+      --r-md: 20px;
+      --r-pill: 999px;
+      --font-cute: "ZCOOL KuaiLe", "Fredoka", "PingFang SC", "Noto Sans SC", cursive, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(255, 118, 168, 0.44), transparent 36%),
+        radial-gradient(circle at 48% 8%, rgba(255, 206, 86, 0.44), transparent 38%),
+        radial-gradient(circle at 88% 16%, rgba(88, 204, 255, 0.42), transparent 40%),
+        radial-gradient(circle at 75% 86%, rgba(167, 139, 250, 0.36), transparent 42%),
+        linear-gradient(135deg, #ffe3ee 0%, #fff4cc 50%, #dff6ff 100%);
+      background-attachment: fixed;
+    }
+
+    /* 开场动画层（手机端优先） */
+    .intro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 107, 159, 0.55), transparent 45%),
+        radial-gradient(circle at 82% 24%, rgba(64, 179, 255, 0.52), transparent 46%),
+        radial-gradient(circle at 50% 86%, rgba(255, 209, 102, 0.58), transparent 50%),
+        linear-gradient(160deg, #fff0f6 0%, #fff9e2 52%, #e8f7ff 100%);
+      transition: opacity 0.5s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .intro-splash.leaving {
+      opacity: 0;
+      transform: translateY(-24px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .intro-stage {
+      position: relative;
+      width: 240px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .rainbow-arc {
+      position: absolute;
+      width: 224px;
+      height: 120px;
+      top: 16px;
+      border-radius: 120px 120px 0 0;
+      border: 8px solid transparent;
+      border-top-color: #ff5d8f;
+      box-shadow:
+        0 -8px 0 0 #ff9f1c,
+        0 -16px 0 0 #ffd166,
+        0 -24px 0 0 #2ec4b6;
+      opacity: 0.55;
+      transform: scale(0.86);
+      animation: arcPop 1.4s cubic-bezier(0.2, 1.35, 0.4, 1) forwards;
+    }
+    @keyframes arcPop {
+      0% { opacity: 0; transform: scale(0.55) translateY(18px); }
+      100% { opacity: 0.65; transform: scale(0.92) translateY(0); }
+    }
+
+    .bunny-hero {
+      position: relative;
+      z-index: 2;
+      animation: bunnyBounce 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 14px 22px rgba(72, 38, 108, 0.18));
+    }
+    @keyframes bunnyBounce {
+      0%, 100% { transform: translateY(4px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2.5deg); }
+    }
+
+    .ear-l { transform-origin: 54px 66px; animation: earWaveL 1.8s ease-in-out infinite; }
+    .ear-r { transform-origin: 106px 66px; animation: earWaveR 1.8s ease-in-out infinite; }
+    @keyframes earWaveL {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(7deg); }
+    }
+    @keyframes earWaveR {
+      0%, 100% { transform: rotate(6deg); }
+      50% { transform: rotate(-7deg); }
+    }
+
+    .orbit-star {
+      position: absolute;
+      font-size: 22px;
+      animation: starFloat 2.4s ease-in-out infinite;
+    }
+    .orbit-star.s1 { top: 14px; left: 14px; animation-delay: 0s; }
+    .orbit-star.s2 { top: 28px; right: 16px; animation-delay: 0.5s; }
+    .orbit-star.s3 { bottom: 16px; left: 26px; animation-delay: 1s; }
+    @keyframes starFloat {
+      0%, 100% { transform: translateY(0) scale(0.95) rotate(-8deg); }
+      50% { transform: translateY(-8px) scale(1.18) rotate(12deg); }
+    }
+
+    .title-kinetic {
+      font-family: var(--font-cute);
+      font-size: clamp(38px, 10vw, 54px);
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      display: flex;
+      gap: 2px;
+      margin: 4px 0 8px;
+      text-shadow: 0 4px 0 rgba(41, 33, 54, 0.14), 0 12px 24px rgba(255, 93, 143, 0.25);
+    }
+    .title-kinetic span {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff4f81 0%, #ff9f1c 35%, #2ec4b6 68%, #38a1ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: letterWave 1.6s cubic-bezier(0.22, 1.4, 0.36, 1) backwards, letterIdle 2.8s ease-in-out 1.2s infinite;
+    }
+    .title-kinetic span:nth-child(1) { animation-delay: 0.05s, 1.2s; }
+    .title-kinetic span:nth-child(2) { animation-delay: 0.13s, 1.32s; }
+    .title-kinetic span:nth-child(3) { animation-delay: 0.21s, 1.44s; }
+    .title-kinetic span:nth-child(4) { animation-delay: 0.29s, 1.56s; }
+    .title-kinetic span:nth-child(5) { animation-delay: 0.37s, 1.68s; }
+    @keyframes letterWave {
+      0% { opacity: 0; transform: translateY(28px) scale(0.6) rotate(-10deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes letterIdle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .intro-sub {
+      font-family: var(--font-cute);
+      font-size: 15px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.78);
+      padding: 6px 14px;
+      border-radius: var(--r-pill);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      margin-bottom: 20px;
+    }
+
+    .intro-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: calc(8px + env(safe-area-inset-top));
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow: var(--shadow);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-title { font-family: var(--font-cute); font-size: 21px; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    button {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.96);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    button:active { transform: scale(0.95); }
+    button.primary {
+      background: linear-gradient(90deg, #ff5d8f, #ff9f1c, #38a1ff);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(255, 93, 143, 0.28);
+    }
+    button.active {
+      background: linear-gradient(90deg, #ff4f81, #ff9533, #2ed598, #38a1ff, #9b5cff);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: var(--r-pill);
+      background: rgba(255,214,102,0.36);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .layer {
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 2px solid rgba(255,255,255,0.85);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .hub-card {
+      padding: 18px;
+      border-radius: var(--r-md);
+      background: linear-gradient(155deg, rgba(255,255,255,0.96), rgba(255,245,250,0.84));
+      border: 1px solid rgba(255,255,255,0.85);
+      box-shadow: 0 10px 24px rgba(41, 33, 54, 0.08);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .swatch {
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1.5px rgba(41,33,54,0.2);
+    }
+    .swatch.active { transform: scale(1.14); box-shadow: 0 0 0 3px #292136; }
+
+    .layer-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: #fff;
+      border: 1.5px solid var(--line);
+    }
+
+    canvas.paint-canvas {
+      display: block;
+      width: 100%;
+      height: 54vh;
+      min-height: 320px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .guide-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.34;
+    }
+
+    .step-banner {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .game-stage {
+      padding: 18px;
+      border-radius: var(--r-md);
+      background: rgba(255,255,255,0.84);
+      border: 1px solid var(--line);
+    }
+
+    .coloring-svg { width: 100%; max-width: 300px; height: auto; display: block; margin: 10px auto; }
+    .coloring-svg [data-zone] { cursor: pointer; transition: opacity 0.15s ease; }
+    .coloring-svg [data-zone]:hover { opacity: 0.85; }
+
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(64px, 1fr));
+      gap: 10px;
+      max-width: 420px;
+      margin-top: 12px;
+    }
+    .mem-card {
+      height: 76px;
+      border-radius: 16px;
+      border: 2px solid rgba(41,33,54,0.14);
+      background: linear-gradient(135deg, #fff, #f6f0ff);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .mem-card.open { color: #fff; border-color: #292136; }
+
+    .options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .color-target {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      vertical-align: middle;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 1.5px rgba(41,33,54,0.25);
+      margin-left: 6px;
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 手机端开头卡通人物 + 动态文字动画 -->
+  <div id="introSplash" class="intro-splash" role="dialog" aria-label="妞妞学画画开场">
+    <div class="intro-stage">
+      <div class="rainbow-arc"></div>
+      <div class="orbit-star s1">✨</div>
+      <div class="orbit-star s2">🎨</div>
+      <div class="orbit-star s3">⭐</div>
+
+      <svg class="bunny-hero" width="160" height="164" viewBox="0 0 160 164" aria-label="妞妞小兔">
+        <g class="ear-l">
+          <ellipse cx="56" cy="40" rx="14" ry="34" fill="#ffd6e5" stroke="#292136" stroke-width="4"/>
+          <ellipse cx="56" cy="42" rx="6.5" ry="20" fill="#ff8fb1"/>
+        </g>
+        <g class="ear-r">
+          <ellipse cx="104" cy="40" rx="14" ry="34" fill="#ffd6e5" stroke="#292136" stroke-width="4"/>
+          <ellipse cx="104" cy="42" rx="6.5" ry="20" fill="#ff8fb1"/>
+        </g>
+        <circle cx="80" cy="102" r="44" fill="#fff6fa" stroke="#292136" stroke-width="4"/>
+        <circle cx="64" cy="98" r="5.5" fill="#292136"/>
+        <circle cx="96" cy="98" r="5.5" fill="#292136"/>
+        <circle cx="66" cy="96" r="2" fill="#fff"/>
+        <circle cx="98" cy="96" r="2" fill="#fff"/>
+        <ellipse cx="52" cy="109" rx="7.5" ry="4.5" fill="#ff8fb1" opacity="0.7"/>
+        <ellipse cx="108" cy="109" rx="7.5" ry="4.5" fill="#ff8fb1" opacity="0.7"/>
+        <path d="M72 114 Q80 124 88 114" fill="none" stroke="#ff4f81" stroke-width="4" stroke-linecap="round"/>
+        <!-- 调皮小画笔 -->
+        <path d="M118 122 L144 96 L150 102 L124 128 Z" fill="#38a1ff" stroke="#292136" stroke-width="3"/>
+        <circle cx="116" cy="126" r="5" fill="#ffd166" stroke="#292136" stroke-width="2.5"/>
+      </svg>
+    </div>
+
+    <div class="title-kinetic" aria-label="妞妞学画画">
+      <span>妞</span><span>妞</span><span>学</span><span>画</span><span>画</span>
+    </div>
+    <div class="intro-sub">🌈 彩虹画室 · 涂鸦 / 跟画 / 小游戏</div>
+
+    <div class="intro-actions">
+      <button type="button" class="primary" onclick="dismissIntro(true)">立刻开始探险</button>
+      <button type="button" onclick="dismissIntro(false)">静音进入</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-label="妞妞">
+          <ellipse cx="14" cy="10" rx="4" ry="8" fill="#ffd6e5" stroke="#292136" stroke-width="2"/>
+          <ellipse cx="26" cy="10" rx="4" ry="8" fill="#ffd6e5" stroke="#292136" stroke-width="2"/>
+          <circle cx="20" cy="24" r="11" fill="#fff4f8" stroke="#292136" stroke-width="2"/>
+          <circle cx="16.5" cy="23" r="1.8" fill="#292136"/>
+          <circle cx="23.5" cy="23" r="1.8" fill="#292136"/>
+          <path d="M17.5 27 Q20 30 22.5 27" fill="none" stroke="#ff5d8f" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">妞妞学画画</div>
+          <div class="brand-sub" id="layerBreadcrumb">第 1 层 · 探险大厅</div>
+        </div>
+      </div>
+
+      <div class="group">
+        <button type="button" id="backHubBtn" class="hidden" onclick="goLayer('hub')">← 返回大厅</button>
+        <span class="chip">★ <span id="stars">0</span></span>
+        <span class="chip">作品 <span id="artCount">0</span></span>
+        <button type="button" id="sfxBtn" class="active" onclick="toggleSfx()">🔔 音效：开</button>
+        <button type="button" id="bgmBtn" class="active" onclick="toggleBgm()">🎵 调皮BGM：开</button>
+      </div>
+    </header>
+
+    <!-- 第 1 层：主大厅 -->
+    <section id="layer-hub" class="layer">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div>
+          <h2 style="margin:0; font-family:var(--font-cute); font-size:24px;">欢迎来到妞妞的彩虹画室！</h2>
+          <div style="color:var(--muted); font-size:13px; margin-top:4px;">挑一层想玩的入口：自由涂鸦、跟画描红，或者去小游戏乐园闯关。</div>
+        </div>
+        <span class="chip">调皮小曲陪伴中</span>
+      </div>
+
+      <div class="hub-grid">
+        <div class="hub-card">
+          <div>
+            <span class="chip">第 2 层 · 创作</span>
+            <h3 style="margin:10px 0 4px;">🎨 自由画画</h3>
+            <div style="font-size:13px; color:var(--muted);">画笔、马克笔、彩虹笔、橡皮擦，随时撤销并保存 PNG。</div>
+          </div>
+          <button type="button" class="primary" onclick="goLayer('free')">进入画板</button>
+        </div>
+
+        <div class="hub-card">
+          <div>
+            <span class="chip">第 3 层 · 临摹</span>
+            <h3 style="margin:10px 0 4px;">✏️ 跟画临摹</h3>
+            <div style="font-size:13px; color:var(--muted);">小花、小兔、彩虹伞、小火箭 4 套虚线底稿，分步描红拿星星。</div>
+          </div>
+          <button type="button" class="primary" onclick="goLayer('trace')">开始跟画</button>
+        </div>
+
+        <div class="hub-card">
+          <div>
+            <span class="chip">第 4 层 · 闯关</span>
+            <h3 style="margin:10px 0 4px;">🎮 小游戏乐园</h3>
+            <div style="font-size:13px; color:var(--muted);">填色挑战、找同色、猜画笔、色轮记忆翻牌，4 种互动玩法。</div>
+          </div>
+          <button type="button" class="primary" onclick="goLayer('games')">去闯关</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 共享调色盘（第 2、3 层显示） -->
+    <section id="sharedPalette" class="layer hidden" style="padding:12px 16px;">
+      <div class="group" id="colorGroup"></div>
+    </section>
+
+    <!-- 第 2 层：自由画画 -->
+    <section id="layer-free" class="layer hidden">
+      <div class="layer-head">
+        <div class="group">
+          <button type="button" id="free-pen" class="active" onclick="setFreeTool('pen')">🖌️ 画笔</button>
+          <button type="button" id="free-marker" onclick="setFreeTool('marker')">🖍️ 马克笔</button>
+          <button type="button" id="free-rainbow" onclick="setFreeTool('rainbow')">🌈 彩虹笔</button>
+          <button type="button" id="free-eraser" onclick="setFreeTool('eraser')">🧽 橡皮</button>
+          <button type="button" id="freeSizeBtn" onclick="cycleSize('free')">⭕ 粗细：中</button>
+        </div>
+        <div class="group">
+          <button type="button" onclick="undoStroke('free')">↩️ 撤销</button>
+          <button type="button" onclick="clearBoard('free')">🗑️ 清空</button>
+          <button type="button" class="primary" onclick="saveArt('free')">💾 保存</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="freeCanvas" class="paint-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- 第 3 层：跟画临摹 -->
+    <section id="layer-trace" class="layer hidden">
+      <div class="layer-head">
+        <div class="group" id="traceTemplates">
+          <button type="button" class="active" data-tpl="flower" onclick="selectTraceTpl('flower')">🌸 小花</button>
+          <button type="button" data-tpl="bunny" onclick="selectTraceTpl('bunny')">🐰 小兔</button>
+          <button type="button" data-tpl="umbrella" onclick="selectTraceTpl('umbrella')">☂️ 彩虹伞</button>
+          <button type="button" data-tpl="rocket" onclick="selectTraceTpl('rocket')">🚀 小火箭</button>
+        </div>
+        <div class="group">
+          <button type="button" id="guideToggleBtn" class="active" onclick="toggleGuide()">👁️ 底稿：显示</button>
+          <button type="button" onclick="undoStroke('trace')">↩️ 撤销</button>
+          <button type="button" onclick="clearBoard('trace')">🗑️ 重描</button>
+          <button type="button" class="primary" onclick="completeTrace()">⭐ 完成跟画 (+3)</button>
+        </div>
+      </div>
+      <div id="traceStepBanner" class="step-banner">步骤 1/2：先沿着虚线轮廓描出外框；步骤 2/2：换上喜欢的颜色填满细节。</div>
+      <div class="canvas-wrap">
+        <canvas id="traceCanvas" class="paint-canvas"></canvas>
+        <div id="traceGuide" class="guide-overlay"></div>
+      </div>
+    </section>
+
+    <!-- 第 4 层：小游戏乐园 -->
+    <section id="layer-games" class="layer hidden">
+      <div class="layer-head">
+        <div class="group">
+          <button type="button" id="gt-coloring" class="active" onclick="switchGame('coloring')">🌸 填色挑战</button>
+          <button type="button" id="gt-match" onclick="switchGame('match')">🎯 找同色</button>
+          <button type="button" id="gt-quiz" onclick="switchGame('quiz')">❓ 猜画笔</button>
+          <button type="button" id="gt-memory" onclick="switchGame('memory')">🃏 色轮翻牌</button>
+        </div>
+        <button type="button" onclick="renderGame()">🔄 换一局</button>
+      </div>
+      <div id="gameStage" class="game-stage"></div>
+    </section>
+
+    <div class="status-bar">
+      <span id="bgmHint">正在为你准备调皮小曲（若浏览器静音限制，点一下屏幕即可响起）</span>
+      <span id="feedbackText">每一步点击都有小音效～</span>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { name: '草莓粉', hex: '#ff4f81' },
+      { name: '橘子橙', hex: '#ff9f1c' },
+      { name: '柠檬黄', hex: '#ffd166' },
+      { name: '薄荷绿', hex: '#2ec4b6' },
+      { name: '天空蓝', hex: '#38a1ff' },
+      { name: '葡萄紫', hex: '#9b5de5' },
+      { name: '墨水黑', hex: '#292136' }
+    ];
+    const SIZES = [{ label: '细', width: 4 }, { label: '中', width: 9 }, { label: '粗', width: 18 }];
+
+    const TRACE_GUIDES = {
+      flower: {
+        tip: '跟画小花：先描圆圆的花瓣，再画花心和茎叶。',
+        svg: `<svg width="320" height="260" viewBox="0 0 320 260" fill="none" stroke="#292136" stroke-width="5" stroke-dasharray="10 8">
+          <circle cx="160" cy="76" r="34"/><circle cx="106" cy="132" r="34"/><circle cx="214" cy="132" r="34"/>
+          <circle cx="160" cy="126" r="28"/><path d="M160 154 V236"/>
+        </svg>`
+      },
+      bunny: {
+        tip: '跟画小兔：先描两只长耳朵，再画圆脸蛋和微笑。',
+        svg: `<svg width="320" height="260" viewBox="0 0 320 260" fill="none" stroke="#292136" stroke-width="5" stroke-dasharray="10 8">
+          <ellipse cx="132" cy="68" rx="18" ry="44"/><ellipse cx="188" cy="68" rx="18" ry="44"/>
+          <circle cx="160" cy="156" r="56"/><circle cx="140" cy="148" r="5"/><circle cx="180" cy="148" r="5"/>
+          <path d="M148 172 Q160 184 172 172"/>
+        </svg>`
+      },
+      umbrella: {
+        tip: '跟画彩虹伞：描出拱形伞面与弯弯的伞柄。',
+        svg: `<svg width="320" height="260" viewBox="0 0 320 260" fill="none" stroke="#292136" stroke-width="5" stroke-dasharray="10 8">
+          <path d="M56 156 A104 104 0 0 1 264 156 Z"/><path d="M160 156 V214 A18 18 0 0 0 196 214"/>
+        </svg>`
+      },
+      rocket: {
+        tip: '跟画小火箭：描出尖顶机身、舷窗和底部尾焰。',
+        svg: `<svg width="320" height="260" viewBox="0 0 320 260" fill="none" stroke="#292136" stroke-width="5" stroke-dasharray="10 8">
+          <path d="M160 32 C198 76 202 146 184 184 H136 C118 146 122 76 160 32 Z"/>
+          <circle cx="160" cy="116" r="20"/><path d="M138 188 L124 228 M160 188 V234 M182 188 L196 228"/>
+        </svg>`
+      }
+    };
+
+    let currentLayer = 'hub', currentGame = 'coloring', currentTpl = 'flower', guideVisible = true;
+    let color = COLORS[0].hex, freeTool = 'pen', sizeIdx = 1, rainbowHue = 0;
+    let stars = 0, artCount = 0, sfxOn = true, bgmOn = true, audioCtx = null, bgmTimer = null, bgmStep = 0;
+    let introTimer = null;
+
+    const boards = {
+      free: { canvas: document.getElementById('freeCanvas'), strokes: [], active: null, drawing: false },
+      trace: { canvas: document.getElementById('traceCanvas'), strokes: [], active: null, drawing: false }
+    };
+
+    function dismissIntro(withAudio) {
+      clearTimeout(introTimer);
+      const splash = document.getElementById('introSplash');
+      if (!splash || splash.classList.contains('leaving')) return;
+      if (!withAudio) {
+        bgmOn = false;
+        const b = document.getElementById('bgmBtn');
+        b.textContent = '🔇 调皮BGM：关';
+        b.classList.remove('active');
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      } else {
+        tryAutoPlayBgm();
+        playIconSfx('win');
+      }
+      splash.classList.add('leaving');
+      setTimeout(() => splash.classList.add('hidden'), 520);
+    }
+
+    function ensureAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playIconSfx(type, pitchShift = 1) {
+      if (!sfxOn) return;
+      const a = ensureAudio(); if (!a) return;
+      const now = a.currentTime;
+      const note = (freq, delay, dur, kind = 'sine', vol = 0.12, slideTo = null) => {
+        const osc = a.createOscillator(), gain = a.createGain();
+        osc.type = kind; osc.frequency.setValueAtTime(freq * pitchShift, now + delay);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo * pitchShift, now + delay + dur);
+        gain.gain.setValueAtTime(0.0001, now + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, now + delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+        osc.connect(gain); gain.connect(a.destination);
+        osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
+      };
+      if (type === 'color') note(587.33, 0, 0.08, 'sine', 0.12, 880);
+      else if (type === 'tool') { note(523.25, 0, 0.07, 'triangle', 0.11); note(698.46, 0.055, 0.09, 'sine', 0.1); }
+      else if (type === 'eraser') note(440, 0, 0.11, 'sine', 0.09, 260);
+      else if (type === 'undo') { note(659.25, 0, 0.07, 'sine', 0.1); note(440, 0.06, 0.1, 'sine', 0.1); }
+      else if (type === 'clear') { note(523.25, 0, 0.07, 'triangle', 0.1); note(392, 0.06, 0.08, 'triangle', 0.1); note(293.66, 0.12, 0.14, 'sine', 0.1); }
+      else if (type === 'win') {
+        note(523.25, 0, 0.09, 'triangle', 0.14); note(659.25, 0.07, 0.09, 'triangle', 0.14);
+        note(783.99, 0.14, 0.11, 'triangle', 0.15); note(1046.5, 0.22, 0.26, 'sine', 0.16);
+      } else if (type === 'wrong') { note(311.13, 0, 0.12, 'sine', 0.11); note(261.63, 0.1, 0.16, 'sine', 0.11); }
+      else note(783.99, 0, 0.07, 'sine', 0.1);
+    }
+
+    const BGM_PATTERN = [
+      523.25, 0, 659.25, 783.99, 1046.5, 783.99, 659.25, 587.33,
+      523.25, 0, 698.46, 880.00, 1046.5, 880.00, 783.99, 659.25,
+      587.33, 0, 783.99, 987.77, 1174.66, 987.77, 783.99, 698.46,
+      659.25, 0, 783.99, 1046.5, 783.99, 659.25, 587.33, 523.25
+    ];
+
+    function startBgmLoop() {
+      if (!bgmOn || bgmTimer) return;
+      bgmTimer = setInterval(() => {
+        if (!bgmOn || !audioCtx || audioCtx.state !== 'running') return;
+        const freq = BGM_PATTERN[bgmStep % BGM_PATTERN.length]; bgmStep += 1;
+        if (!freq) return;
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = bgmStep % 4 === 0 ? 'triangle' : 'sine'; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.032, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.26);
+      }, 250);
+    }
+
+    function tryAutoPlayBgm() {
+      if (!bgmOn) return;
+      const a = ensureAudio(); if (!a) return; startBgmLoop();
+      if (a.state === 'running') document.getElementById('bgmHint').textContent = '♪ 调皮背景音乐正在陪伴妞妞';
+    }
+
+    function toggleBgm() {
+      bgmOn = !bgmOn;
+      const b = document.getElementById('bgmBtn'); b.textContent = bgmOn ? '🎵 调皮BGM：开' : '🔇 调皮BGM：关'; b.classList.toggle('active', bgmOn);
+      if (bgmOn) { tryAutoPlayBgm(); playIconSfx('toggle', 1.15); } else { clearInterval(bgmTimer); bgmTimer = null; }
+    }
+
+    function toggleSfx() {
+      sfxOn = !sfxOn;
+      const b = document.getElementById('sfxBtn'); b.textContent = sfxOn ? '🔔 音效：开' : '🔕 音效：关'; b.classList.toggle('active', sfxOn);
+      if (sfxOn) playIconSfx('toggle', 1.25);
+    }
+
+    function goLayer(name) {
+      tryAutoPlayBgm(); currentLayer = name;
+      ['hub', 'free', 'trace', 'games'].forEach(k => document.getElementById('layer-' + k).classList.toggle('hidden', k !== name));
+      document.getElementById('sharedPalette').classList.toggle('hidden', !(name === 'free' || name === 'trace'));
+      document.getElementById('backHubBtn').classList.toggle('hidden', name === 'hub');
+      const labels = { hub: '第 1 层 · 探险大厅', free: '第 2 层 · 自由画画', trace: '第 3 层 · 跟画临摹', games: '第 4 层 · 小游戏乐园' };
+      document.getElementById('layerBreadcrumb').textContent = labels[name];
+      playIconSfx('tool');
+      if (name === 'free') resizeBoard('free');
+      if (name === 'trace') { selectTraceTpl(currentTpl); resizeBoard('trace'); }
+      if (name === 'games') renderGame();
+    }
+
+    function buildSwatches() {
+      const group = document.getElementById('colorGroup');
+      COLORS.forEach((c, idx) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.className = 'swatch' + (idx === 0 ? ' active' : '');
+        b.style.background = c.hex; b.title = c.name;
+        b.addEventListener('click', () => {
+          tryAutoPlayBgm(); color = c.hex;
+          if (freeTool === 'eraser') setFreeTool('pen');
+          group.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+          b.classList.add('active'); playIconSfx('color', 0.85 + idx * 0.07);
+        });
+        group.appendChild(b);
+      });
+    }
+
+    function setFreeTool(t) {
+      tryAutoPlayBgm(); freeTool = t;
+      ['pen', 'marker', 'rainbow', 'eraser'].forEach(k => document.getElementById('free-' + k).classList.toggle('active', k === t));
+      playIconSfx(t === 'eraser' ? 'eraser' : 'tool');
+    }
+
+    function cycleSize(key) {
+      tryAutoPlayBgm(); sizeIdx = (sizeIdx + 1) % SIZES.length;
+      document.getElementById('freeSizeBtn').textContent = '⭕ 粗细：' + SIZES[sizeIdx].label;
+      playIconSfx('tool');
+    }
+
+    function resizeBoard(key) {
+      const b = boards[key]; const rect = b.canvas.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+      b.canvas.width = Math.max(1, Math.floor(rect.width * dpr)); b.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const c = b.canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); redrawBoard(key);
+    }
+
+    function redrawBoard(key) {
+      const b = boards[key]; const rect = b.canvas.getBoundingClientRect(); const c = b.canvas.getContext('2d');
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, rect.width, rect.height);
+      b.strokes.forEach(s => {
+        if (!s.points.length) return;
+        c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = s.width;
+        c.globalAlpha = s.tool === 'marker' ? 0.35 : 1;
+        c.strokeStyle = s.tool === 'eraser' ? '#ffffff' : s.color;
+        c.beginPath(); c.moveTo(s.points[0].x, s.points[0].y);
+        for (let i = 1; i < s.points.length; i++) c.lineTo(s.points[i].x, s.points[i].y);
+        c.stroke(); c.restore();
+      });
+    }
+
+    function bindBoard(key) {
+      const b = boards[key];
+      const getPt = (e) => { const r = b.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      b.canvas.addEventListener('pointerdown', (e) => {
+        tryAutoPlayBgm(); b.drawing = true; b.canvas.setPointerCapture(e.pointerId);
+        const strokeColor = key === 'free' && freeTool === 'rainbow' ? `hsl(${(rainbowHue += 28) % 360}, 92%, 56%)` : color;
+        b.active = { tool: key === 'free' ? freeTool : 'pen', color: strokeColor, width: SIZES[sizeIdx].width, points: [getPt(e)] };
+        b.strokes.push(b.active); redrawBoard(key);
+      });
+      b.canvas.addEventListener('pointermove', (e) => {
+        if (!b.drawing || !b.active) return;
+        if (key === 'free' && freeTool === 'rainbow') b.active.color = `hsl(${(rainbowHue += 14) % 360}, 92%, 56%)`;
+        b.active.points.push(getPt(e)); redrawBoard(key);
+      });
+      b.canvas.addEventListener('pointerup', () => { b.drawing = false; b.active = null; });
+    }
+
+    function undoStroke(key) { tryAutoPlayBgm(); boards[key].strokes.pop(); redrawBoard(key); playIconSfx('undo'); }
+    function clearBoard(key) { tryAutoPlayBgm(); boards[key].strokes = []; redrawBoard(key); playIconSfx('clear'); }
+    function saveArt(key) {
+      tryAutoPlayBgm(); const a = document.createElement('a'); a.download = `niuniu-${key}.png`;
+      a.href = boards[key].canvas.toDataURL('image/png'); a.click();
+      artCount += 1; document.getElementById('artCount').textContent = artCount; playIconSfx('win');
+    }
+
+    function selectTraceTpl(tpl) {
+      currentTpl = tpl;
+      document.querySelectorAll('#traceTemplates button').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl));
+      document.getElementById('traceGuide').innerHTML = TRACE_GUIDES[tpl].svg;
+      document.getElementById('traceStepBanner').textContent = TRACE_GUIDES[tpl].tip;
+      playIconSfx('tool');
+    }
+
+    function toggleGuide() {
+      guideVisible = !guideVisible;
+      document.getElementById('traceGuide').style.opacity = guideVisible ? '0.34' : '0';
+      document.getElementById('guideToggleBtn').textContent = guideVisible ? '👁️ 底稿：显示' : '🙈 底稿：隐藏';
+      playIconSfx('tool');
+    }
+
+    function completeTrace() {
+      stars += 3; artCount += 1;
+      document.getElementById('stars').textContent = stars; document.getElementById('artCount').textContent = artCount;
+      playIconSfx('win'); document.getElementById('feedbackText').textContent = '🎉 跟画完成！+3 ★';
+    }
+
+    function switchGame(g) {
+      tryAutoPlayBgm(); currentGame = g;
+      ['coloring', 'match', 'quiz', 'memory'].forEach(k => document.getElementById('gt-' + k).classList.toggle('active', k === g));
+      playIconSfx('tool'); renderGame();
+    }
+
+    function renderGame() {
+      const stage = document.getElementById('gameStage'); const fb = document.getElementById('feedbackText'); fb.textContent = '';
+      if (currentGame === 'coloring') {
+        const painted = new Set();
+        stage.innerHTML = `<div style="font-weight:800;">点上方颜色，再给小花 4 个区域填色：</div>
+          <svg class="coloring-svg" viewBox="0 0 240 220">
+            <circle data-zone="p1" cx="120" cy="64" r="28" fill="#fff" stroke="#292136" stroke-width="3"/>
+            <circle data-zone="p2" cx="76" cy="116" r="28" fill="#fff" stroke="#292136" stroke-width="3"/>
+            <circle data-zone="p3" cx="164" cy="116" r="28" fill="#fff" stroke="#292136" stroke-width="3"/>
+            <circle data-zone="core" cx="120" cy="108" r="24" fill="#fff" stroke="#292136" stroke-width="3"/>
+            <rect x="114" y="132" width="12" height="68" rx="6" fill="#2ec4b6" stroke="#292136" stroke-width="3"/>
+          </svg>`;
+        stage.querySelectorAll('[data-zone]').forEach(el => el.addEventListener('click', () => {
+          el.setAttribute('fill', color); painted.add(el.dataset.zone); playIconSfx('color', 1.1);
+          if (painted.size === 4) { stars += 2; document.getElementById('stars').textContent = stars; playIconSfx('win'); fb.textContent = '🎉 填色完成！+2 ★'; }
+        }));
+      } else if (currentGame === 'match') {
+        const target = COLORS[Math.floor(Math.random() * (COLORS.length - 1))];
+        stage.innerHTML = `<div style="font-weight:800;">找出“${target.name}”：<span class="color-target" style="background:${target.hex}"></span></div><div class="options" id="matchOpts"></div>`;
+        COLORS.slice(0, 6).sort(() => Math.random() - 0.5).forEach(c => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = c.name; btn.style.borderColor = c.hex;
+          btn.addEventListener('click', () => {
+            if (c.hex === target.hex) { stars += 1; document.getElementById('stars').textContent = stars; playIconSfx('win'); fb.textContent = '🎉 找对啦！+1 ★'; setTimeout(renderGame, 650); }
+            else { playIconSfx('wrong'); fb.textContent = '再试一次看看～'; }
+          });
+          document.getElementById('matchOpts').appendChild(btn);
+        });
+      } else if (currentGame === 'quiz') {
+        const qs = [
+          { q: '想画半透明的荧光笔效果，该选哪个？', ans: '🖍️ 马克笔', opts: ['🖌️ 画笔', '🖍️ 马克笔', '🧽 橡皮'] },
+          { q: '想画出一笔变色的彩虹线条，该选哪个？', ans: '🌈 彩虹笔', opts: ['🌈 彩虹笔', '🧽 橡皮', '🗑️ 清空'] }
+        ];
+        const item = qs[Math.floor(Math.random() * qs.length)];
+        stage.innerHTML = `<div style="font-weight:800;">${item.q}</div><div class="options" id="quizOpts"></div>`;
+        item.opts.forEach(o => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = o;
+          btn.addEventListener('click', () => {
+            if (o === item.ans) { stars += 1; document.getElementById('stars').textContent = stars; playIconSfx('win'); fb.textContent = '🎉 答对啦！+1 ★'; }
+            else { playIconSfx('wrong'); fb.textContent = '差一点，再选选看～'; }
+          });
+          document.getElementById('quizOpts').appendChild(btn);
+        });
+      } else {
+        const pairs = COLORS.slice(0, 4);
+        const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+        let first = null, matched = 0;
+        stage.innerHTML = `<div style="font-weight:800;">翻开两张相同的颜色卡片配对：</div><div class="memory-grid" id="memGrid"></div>`;
+        const grid = document.getElementById('memGrid');
+        deck.forEach(c => {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mem-card'; btn.textContent = '?';
+          btn.addEventListener('click', () => {
+            if (btn.dataset.done || btn === first) return;
+            playIconSfx('color', 1.15); btn.classList.add('open'); btn.style.background = c.hex; btn.textContent = c.name;
+            if (!first) { first = btn; first.dataset.hex = c.hex; return; }
+            if (first.dataset.hex === c.hex) {
+              first.dataset.done = '1'; btn.dataset.done = '1'; matched += 2; first = null;
+              if (matched === deck.length) { stars += 3; document.getElementById('stars').textContent = stars; playIconSfx('win'); fb.textContent = '🎉 全部配对成功！+3 ★'; }
+            } else {
+              const prev = first; first = null; playIconSfx('wrong');
+              setTimeout(() => { prev.classList.remove('open'); prev.style.background = ''; prev.textContent = '?'; btn.classList.remove('open'); btn.style.background = ''; btn.textContent = '?'; }, 550);
+            }
+          });
+          grid.appendChild(btn);
+        });
+      }
+    }
+
+    document.addEventListener('pointerdown', () => { if (bgmOn) tryAutoPlayBgm(); }, { once: true });
+    window.addEventListener('resize', () => { if (currentLayer === 'free' || currentLayer === 'trace') resizeBoard(currentLayer); });
+    buildSwatches(); bindBoard('free'); bindBoard('trace');
+    introTimer = setTimeout(() => dismissIntro(true), 2600);
+  </script>
+</body>
+</html>
